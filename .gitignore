@@ -1,0 +1,8 @@
+# Publish only the reviewed portfolio documents.
+/*
+!/.gitignore
+!/README.md
+!/docs/
+/docs/*
+!/docs/architecture.md
+!/docs/validation.md

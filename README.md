@@ -25,4 +25,14 @@ LED4 PWM은 100 Hz, Active Low 설정입니다. 표는 소스와 ECU 설정을 �
 - [SW-C와 RTE 구조](docs/architecture.md)
 - [보드 동작과 재현 빌드 검증](docs/validation.md)
 
-이 저장소는 프로젝트 구조와 검증 범위를 설명하는 포트폴리오입니다.
+## 소스 코드와 보드 시연
+
+| 파일 | 역할 |
+| --- | --- |
+| [HeatingDial.c](src/HeatingDial.c) | ADC 입력을 읽어 강도 1~4 선택 |
+| [SHControl.c](src/SHControl.c) | 활성 조건 적용 및 강도 전달 |
+| [SeatHeating.c](src/SeatHeating.c) | 강도별 PWM과 LED4 유휴 출력 제어 |
+| [App_SeatHeating.arxml](config/App_SeatHeating.arxml) | SW-C, Port, Runnable과 이벤트 모델 |
+| [Build-SeatHeating.ps1](tools/Build-SeatHeating.ps1) | 교육용 기반 프로젝트와 이 저장소의 소스로 ELF 재현 |
+
+[보드 빌드와 시연 절차](docs/board-demo.md)에서 필요한 환경, 실행 명령, CodeWarrior 다운로드 순서, LED4 확인 항목을 확인할 수 있습니다. 재현 빌드에는 로컬의 교육용 `hot_io` 기반 프로젝트와 기존 개발 도구가 필요합니다.

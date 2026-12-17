@@ -1,4 +1,4 @@
-# Publish only the reviewed portfolio documents.
+# Keep the public demo limited to application inputs, documentation, and tooling.
 /*
 !/.gitignore
 !/README.md
@@ -6,3 +6,15 @@
 /docs/*
 !/docs/architecture.md
 !/docs/validation.md
+!/docs/board-demo.md
+!/src/
+/src/*
+!/src/HeatingDial.c
+!/src/SHControl.c
+!/src/SeatHeating.c
+!/config/
+/config/*
+!/config/App_SeatHeating.arxml
+!/tools/
+/tools/*
+!/tools/Build-SeatHeating.ps1

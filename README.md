@@ -1,26 +1,35 @@
 # P01. AUTOSAR Classic 기반 열선 시트 강도 제어
 
-가변저항을 돌려 열선 시트 강도를 4단계로 선택하고, 선택한 강도를 MPC5606B 교육용 보드의 LED4 밝기로 표시하는 ECU 교육 프로젝트입니다.
+AUTOSAR Classic 기반 ECU를 구성하고, 가변저항의 ADC 입력값에 따른 열선 시트 강도 제어 로직을 구현하고 검증한 프로젝트입니다. MPC5606B 보드에서 LED4의 PWM 밝기로 열선 강도 4단계를 모사했습니다.
 
 | 항목 | 내용 |
 | --- | --- |
 | 기간 | 2026.09.29 ~ 2026.10.05 (7일) |
-| 환경 | AUTOSAR Classic, MPC5606B, mobilgene C Studio, CodeWarrior Power Architecture, C |
-| 직접 수행 | SW-C와 Port 구성, RTE 연결, ECU 설정 및 코드 생성, C 로직 수정, 보드 다운로드 및 LED 동작 확인 |
+| 개발 환경 | MPC5606B, mobilgene Studio, CodeWarrior, C |
+| 직접 수행 | SW-C·Port 구성 및 RTE 연결, ECU Configuration 및 Code Generation, ADC/PWM 제어 로직 구현, 보드 다운로드 및 동작 검증 |
 | 검증 | 교실 보드에서 LED4 밝기 4단계 확인. 후속 재현 빌드에서 PowerPC ELF 생성과 Runnable 3개 연결 확인 |
 
 ## 제어 흐름
 
-가변저항의 10비트 ADC 값을 10 ms마다 읽고, 입력을 4구간으로 나눕니다. 강도 설정을 RTE로 전달하고, 출력 컴포넌트가 LED4에 적용할 PWM 듀티를 결정합니다.
+HeatingDial Runnable이 가변저항의 10비트 ADC 값을 10 ms마다 읽고 입력을 네 구간으로 나눕니다. SHControl SW-C가 제어 활성 조건을 판단하고, SeatHeating SW-C가 전달받은 강도에 맞춰 LED4의 PWM 듀티를 설정합니다. SW-C 간 강도는 RTE를 통해 전달합니다.
 
-| ADC 입력 | 강도 | LED4 PWM 설정 듀티 |
-| --- | ---: | ---: |
-| 0–254 | 4 | 100% |
-| 255–510 | 3 | 50% |
-| 511–766 | 2 | 16.41% |
-| 767–1023 | 1 | 6.25% |
+```mermaid
+flowchart LR
+    ADC["가변저항 ADC"] --> Dial["HeatingDial SW-C"]
+    Dial -->|RTE| Control["SHControl SW-C"]
+    Control -->|RTE| Heating["SeatHeating SW-C"]
+    Heating --> PWM["PWM"]
+    PWM --> LED["LED4"]
+```
 
-LED4 PWM은 100 Hz, Active Low 설정입니다. 표는 소스와 ECU 설정을 대조한 명령값입니다.
+| ADC 입력 | 강도 | PWM 명령값 | LED4 PWM 설정 듀티 |
+| --- | ---: | ---: | ---: |
+| 0–254 | 4 | `0x8000` | 100% |
+| 255–510 | 3 | `0x4000` | 50% |
+| 511–766 | 2 | `0x1500` | 16.41% |
+| 767–1023 | 1 | `0x0800` | 6.25% |
+
+LED4 PWM은 **100 Hz · Active Low**로 설정했습니다. 주기 중 LOW 구간에 LED4가 점등하고, 제어를 끈 유휴 상태에서는 HIGH를 유지합니다. 표는 소스와 ECU 설정을 대조한 명령값입니다.
 
 - [SW-C와 RTE 구조](docs/architecture.md)
 - [보드 동작과 재현 빌드 검증](docs/validation.md)
